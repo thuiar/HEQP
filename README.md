@@ -9,8 +9,8 @@ This repository contains the code for our paper *HEQP: A Hypergraph Neural Netwo
 We recommend using Conda to manage your environment. You can create a new environment. We recommend using Python 3.10.
 
 ```bash
-conda create -n [env] python=3.10
-conda activate [env]
+conda create -n [env_name] python=3.10
+conda activate [env_name]
 ```
 
 ### 2. Install Gurobi and SCIP
@@ -62,11 +62,10 @@ If other dependencies are missing, please install them using `pip`.
 
 ### 4. Download the Dataset
 
-Download the [dataset](https://drive.google.com/file/d/1TOWGkHXJDkFr0vZnsUlpAQ4D3hg9rJq2/view?usp=sharing) and place it in the root directory of the project.
+Download the [dataset](https://drive.google.com/file/d/1TOWGkHXJDkFr0vZnsUlpAQ4D3hg9rJq2/view?usp=sharing) and place it in the root directory of the project. Ensure that the directory name is `data/`.
 
 ```bash
 tar -xzvf data.tar.gz
-mv _data/ data/
 rm data.tar.gz
 ```
 
@@ -84,8 +83,8 @@ cd core
 python Encoding.py -p [problem_name] -d [difficulty]
 ```
 
-- `problem_name`: the name of the problem to be encoded. `qis` for RandQCP, `qkp` for QMKP.
-- `difficulty`: the difficulty level of the problem. Must be `tiny`, `easy` or `medium`.
+- `problem_name`: The name of the problem to be encoded. `qis` for RandQCP and `qkp` for QMKP in our paper.
+- `difficulty`: The difficulty level (i.e., size) of the problem. Must be `tiny`, `easy` or `medium` for training.
 
 > **Attention**
 >
@@ -94,8 +93,8 @@ python Encoding.py -p [problem_name] -d [difficulty]
 > - `tiny`: Tiny in our paper
 > - `easy`: 1000 in our paper
 > - `medium`: 2000 in our paper
-> - `5000`: 50000 in our paper
-> - `10000`: 10000 in our paper
+> - `5000`: 50000 in our paper (only for testing)
+> - `10000`: 10000 in our paper (only for testing)
 
 ### 2. Train a UniEGNN Model
 
@@ -103,8 +102,8 @@ python Encoding.py -p [problem_name] -d [difficulty]
 python NeuralPrediction.py -p [problem_name] -d [difficulty]
 ```
 
-- `problem_name`: the name of the problem to be trained.
-- `difficulty`: the difficulty level of the problem.
+- `problem_name`: The name of the problem to be trained. Must be `qis` for RandQCP and `qkp` for QMKP.
+- `difficulty`: The difficulty level of the problem.
 
 Additional command line arguments:
 
@@ -133,8 +132,8 @@ Additional command line arguments:
 
 > **Attention**
 >
-> 1. We do not provide pretrained models since they might not work on different systems. You need to put the model in `models/` and rename it as `[problem]_[difficulty].pkl`, e.g., `qis_medium.pkl`.
-> 2. You need to change the `model` arguments in `config/*.yaml` to match the model you have trained.
+> 1. We do not provide pretrained models since it is highly likely that they do not work on different machines. You need to put the model in `models/` and rename it as `[problem]_[difficulty].pkl`, e.g., `qis_medium.pkl`.
+> 2. You need to change the `model` arguments in `config/main.yaml` or `config/NP.yaml` to match the model you have trained.
 
 ### 3. Main Experiments
 
@@ -148,10 +147,10 @@ You need to modify the arguments in `config/baseline.yaml`. Here's a brief expla
 
 - `run`
   - `solver`: Specifies the solver to be used. Options are `gurobi` or `scip`.
-  - `problem`: Specifies the problem type. Options are `qis` or `qkp`.
-  - `difficulty`: Sets the scale of the problem. Options include `tiny`, `easy`, `medium`, `5000`, `10000`.
+  - `problem`: Specifies the problem type. Options are `qis`, `qkp` and `qplib`.
+  - `difficulty`: Sets the scale of the problem. Options include `tiny`, `easy`, `medium`, `5000`, `10000` for `qis` and `qkp`. For `qplib`, set it to `default`.
   - `time_limit`: Sets the time limit for the solver in seconds.
-  - `gap_limit`: No specific gap limit is set.
+  - `gap_limit`: Sets the gap limit for the solver.
   - `n_instances`: Specifies the number of problem instances to run.
 
 #### 3.2 Run HEQP
@@ -169,8 +168,8 @@ You need to modify the arguments in `config/main.yaml`. Here's a brief explanati
     - `problem`: Specifies the problem type for training. Options include `qis` or `qkp`.
     - `difficulty`: Sets the scale of the problem for training. Options include `tiny`, `easy`, `medium`, `5000`, `10000`.
   - `test`
-    - `problem`: Specifies the problem type for testing. Options include `qis` or `qkp`.
-    - `difficulty`: Sets the scale of the problem for testing. Options include `tiny`, `easy`, `medium`, `5000`, `10000`.
+    - `problem`: Specifies the problem type for testing. Options include `qis`, `qkp` or `qplib`.
+    - `difficulty`: Sets the scale of the problem for testing. Options include `tiny`, `easy`, `medium`, `5000`, `10000` for `qis` and `qkp`. For `qplib`, set it to `default`.
   - `device`: Specifies the device to be used for training and testing.
 
 - `lns`
@@ -190,8 +189,9 @@ To analyze the results, you can run
 ```bash
 python analyzeMain.py
 ```
-
-Make sure that there exists a `results` directory in the root directory.
+> **Attention:**
+> 
+> Make sure that there exists a `results` directory in the root directory.
 
 ### 4. Extra Experiments
 
@@ -219,7 +219,7 @@ To analyze the results, you can run
 python analyzeNP.py
 ```
 
-#### 4.2 Test Parallel Neighborhood Optimization
+#### 4.2 Test Large Neighborhood Search (LNS)
 
 ```bash
 python testLNS.py
