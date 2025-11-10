@@ -62,7 +62,7 @@ If other dependencies are missing, please install them using `pip`.
 
 ### 4. Download the Dataset
 
-Download the [dataset](https://drive.google.com/file/d/1TOWGkHXJDkFr0vZnsUlpAQ4D3hg9rJq2/view?usp=sharing) and place it in the root directory of the project. Ensure that the directory name is `data/`.
+Download the [dataset](https://drive.google.com/drive/folders/1G8sZByTCu6Bjg9CYEgA9ltDt7ZwME-Vx) and place it in the root directory of the project. Ensure that the directory name is `data/`.
 
 ```bash
 tar -xzvf data.tar.gz
